@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Student Grade Predictor — Pakistan 2026</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans','Segoe UI',sans-serif;background:linear-gradient(135deg,#0f172a 0%,#1a1a2e 50%,#16213e 100%);min-height:100vh;color:#e2e8f0;}
+::-webkit-scrollbar{width:6px;height:6px;}
+::-webkit-scrollbar-track{background:#0f172a;}
+::-webkit-scrollbar-thumb{background:#1e3a5f;border-radius:3px;}
+.app{display:flex;min-height:100vh;}
+/* SIDEBAR */
+.sidebar{width:72px;background:rgba(15,23,42,0.9);border-right:1px solid rgba(71,194,235,0.1);display:flex;flex-direction:column;align-items:center;padding:20px 0;gap:14px;flex-shrink:0;position:sticky;top:0;height:100vh;}
+.sidebar-logo{font-family:'Space Mono',monospace;font-size:16px;color:#47c2eb;font-weight:700;margin-bottom:10px;}
+.tab-btn{width:46px;height:46px;border-radius:12px;border:1px solid rgba(71,194,235,0.1);background:transparent;color:rgb(148,163,184);font-size:18px;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;justify-content:center;font-family:inherit;position:relative;}
+.tab-btn:hover{border-color:rgba(71,194,235,0.3);color:#47c2eb;}
+.tab-btn.active{background:rgba(71,194,235,0.15);border-color:rgba(71,194,235,0.4);color:#47c2eb;}
+.tab-tooltip{position:absolute;left:58px;background:#1e293b;color:#e2e8f0;font-size:11px;padding:4px 8px;border-radius:6px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity 0.2s;border:1px solid rgba(71,194,235,0.2);z-index:100;}
+.tab-btn:hover .tab-tooltip{opacity:1;}
+/* MAIN */
+.main{flex:1;overflow:auto;padding:24px;}
+.container{max-width:1100px;margin:0 auto;}
+.header{margin-bottom:28px;}
+.header-sub{font-size:11px;color:rgb(148,163,184);letter-spacing:0.12em;font-weight:600;margin-bottom:6px;text-transform:uppercase;}
+.header h1{font-size:28px;font-weight:700;color:#fff;letter-spacing:-0.02em;}
+.header p{font-size:13px;color:rgb(148,163,184);margin-top:6px;}
+/* CARDS */
+.card{background:rgba(30,41,59,0.5);backdrop-filter:blur(16px);border:1px solid rgba(71,194,235,0.18);border-radius:16px;padding:24px;transition:all 0.3s;}
+.card:hover{background:rgba(30,41,59,0.7);box-shadow:0 8px 32px rgba(71,194,235,0.12);}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+.col-full{grid-column:1/-1;}
+/* FORM ELEMENTS */
+.label{font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:rgb(148,163,184);margin-bottom:8px;display:block;}
+.select-field{width:100%;background:rgba(15,23,42,0.7);border:1px solid rgba(71,194,235,0.15);border-radius:10px;color:rgb(226,232,240);padding:10px 14px;font-size:14px;cursor:pointer;font-family:'DM Sans','Segoe UI',sans-serif;appearance:none;transition:all 0.2s;outline:none;}
+.select-field:focus{border-color:#47c2eb;box-shadow:0 0 0 3px rgba(71,194,235,0.15);}
+.select-field option{background:#1a1a2e;}
+input[type=range]{width:100%;accent-color:#47c2eb;cursor:pointer;margin:6px 0 2px;}
+.range-labels{display:flex;justify-content:space-between;font-size:10px;color:rgb(148,163,184);}
+/* BUTTONS */
+.btn{width:100%;padding:13px;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;transition:all 0.25s;border:none;margin-top:18px;}
+.btn-green{background:linear-gradient(135deg,rgba(34,197,94,0.85),rgba(20,184,82,0.85));border:1px solid rgba(34,197,94,0.4);color:#fff;box-shadow:0 0 20px rgba(34,197,94,0.2);}
+.btn-green:hover:not(:disabled){box-shadow:0 0 30px rgba(34,197,94,0.4);transform:translateY(-2px);}
+.btn-green:disabled{opacity:0.5;cursor:not-allowed;}
+.btn-amber{background:linear-gradient(135deg,rgba(245,158,11,0.85),rgba(217,119,6,0.85));border:1px solid rgba(245,158,11,0.4);color:#fff;box-shadow:0 0 16px rgba(245,158,11,0.2);}
+.btn-amber:hover:not(:disabled){box-shadow:0 0 28px rgba(245,158,11,0.35);transform:translateY(-2px);}
+.btn-amber:disabled{opacity:0.5;cursor:not-allowed;}
+.btn-blue{background:linear-gradient(135deg,rgba(71,194,235,0.85),rgba(37,150,190,0.85));border:1px solid rgba(71,194,235,0.4);color:#fff;box-shadow:0 0 16px rgba(71,194,235,0.2);}
+.btn-blue:hover{box-shadow:0 0 28px rgba(71,194,235,0.35);transform:translateY(-2px);}
+.btn-purple{background:linear-gradient(135deg,rgba(139,92,246,0.85),rgba(109,40,217,0.85));border:1px solid rgba(139,92,246,0.4);color:#fff;box-shadow:0 0 16px rgba(139,92,246,0.2);}
+.btn-purple:hover{box-shadow:0 0 28px rgba(139,92,246,0.35);transform:translateY(-2px);}
+.btn-sm{width:auto;padding:9px 18px;font-size:13px;margin-top:0;}
+.btn-red{background:rgba(239,68,68,0.65);border:1px solid rgba(239,68,68,0.35);color:#fff;}
+/* RESULT PANEL */
+.result-center{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:300px;gap:20px;}
+.result-placeholder{font-size:14px;color:rgb(100,116,139);text-align:center;}
+/* CIRCLE GAUGE */
+.gauge-wrap{display:flex;flex-direction:column;align-items:center;gap:14px;}
+.gauge-inner{position:relative;}
+.gauge-text{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.gauge-pct{font-family:'Space Mono',monospace;font-size:36px;font-weight:700;}
+.gauge-label-small{font-size:10px;color:rgba(148,163,184,0.8);letter-spacing:0.1em;text-transform:uppercase;}
+.gauge-prediction{font-size:16px;font-weight:700;color:rgb(226,232,240);text-align:center;}
+/* VOTE BADGES */
+.votes-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
+.vote-badge{padding:5px 12px;font-size:12px;font-weight:600;border-radius:8px;background:rgba(30,41,59,0.5);border:1px solid rgba(71,194,235,0.15);}
+/* EXPLANATION */
+.explanation-box{padding:20px;background:rgba(71,194,235,0.05);border:1px solid rgba(71,194,235,0.15);border-radius:12px;margin-top:4px;}
+.explanation-box .caption{font-size:11px;color:#47c2eb;letter-spacing:0.1em;font-weight:600;margin-bottom:10px;}
+.explanation-text{font-size:14px;line-height:1.8;color:rgb(226,232,240);}
+/* FEEDBACK BOX */
+.feedback-box{padding:18px;background:rgba(139,92,246,0.07);border:1px solid rgba(139,92,246,0.25);border-radius:12px;margin-top:16px;}
+.feedback-box .caption{font-size:11px;color:#a78bfa;letter-spacing:0.1em;font-weight:600;margin-bottom:12px;}
+.feedback-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+.feedback-label{font-size:13px;color:rgb(148,163,184);}
+.feedback-btn{padding:7px 16px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;border:1px solid;transition:all 0.2s;font-family:inherit;}
+.fb-improved{background:rgba(34,197,94,0.12);border-color:rgba(34,197,94,0.35);color:#22c55e;}
+.fb-improved:hover,.fb-improved.selected{background:rgba(34,197,94,0.3);border-color:#22c55e;}
+.fb-nochange{background:rgba(245,158,11,0.12);border-color:rgba(245,158,11,0.35);color:#f59e0b;}
+.fb-nochange:hover,.fb-nochange.selected{background:rgba(245,158,11,0.3);border-color:#f59e0b;}
+.fb-decline{background:rgba(239,68,68,0.12);border-color:rgba(239,68,68,0.35);color:#ef4444;}
+.fb-decline:hover,.fb-decline.selected{background:rgba(239,68,68,0.3);border-color:#ef4444;}
+.feedback-saved{font-size:12px;color:#a78bfa;margin-top:8px;display:none;}
+/* WHAT-IF BOX */
+.whatif-box{padding:18px;background:rgba(20,184,166,0.06);border:1px solid rgba(20,184,166,0.2);border-radius:12px;margin-top:16px;}
+.whatif-box .caption{font-size:11px;color:#2dd4bf;letter-spacing:0.1em;font-weight:600;margin-bottom:12px;}
+.whatif-scenario{font-size:13px;color:rgb(226,232,240);line-height:1.7;margin-bottom:10px;}
+.whatif-tag{display:inline-block;padding:3px 10px;border-radius:6px;font-size:11px;font-weight:600;margin:2px;}
+/* SMART TIPS */
+.tips-box{padding:18px;background:rgba(245,158,11,0.06);border:1px solid rgba(245,158,11,0.2);border-radius:12px;margin-top:16px;}
+.tips-box .caption{font-size:11px;color:#f59e0b;letter-spacing:0.1em;font-weight:600;margin-bottom:12px;}
+.tip-item{font-size:13px;color:rgb(226,232,240);padding:8px 12px;background:rgba(245,158,11,0.08);border-left:3px solid #f59e0b;border-radius:4px;margin-bottom:8px;line-height:1.6;}
+/* SPINNER */
+.spinner{width:18px;height:18px;border:2px solid rgba(71,194,235,0.3);border-top:2px solid #47c2eb;border-radius:50%;animation:spin 0.8s linear infinite;display:inline-block;vertical-align:middle;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.spinner-row{display:flex;align-items:center;gap:10px;color:rgb(148,163,184);font-size:13px;}
+/* SUCCESS / ERROR */
+.alert{padding:10px 14px;border-radius:8px;font-size:12px;font-weight:500;margin-top:12px;}
+.alert-green{background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.3);color:#22c55e;}
+.alert-red{background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.3);color:#ef4444;}
+.alert-purple{background:rgba(139,92,246,0.12);border:1px solid rgba(139,92,246,0.3);color:#a78bfa;}
+/* STATS BAR */
+.stat-bar-row{margin-bottom:16px;}
+.stat-bar-info{display:flex;justify-content:space-between;font-size:13px;color:rgb(226,232,240);margin-bottom:6px;}
+.stat-bar-track{background:rgba(71,194,235,0.1);border-radius:8px;height:8px;overflow:hidden;}
+.stat-bar-fill{height:8px;border-radius:8px;transition:width 0.8s ease;}
+/* BIG NUMBER */
+.big-num{font-family:'Space Mono',monospace;font-size:40px;font-weight:700;margin-top:10px;}
+/* TABLE */
+.data-table-wrap{max-height:360px;overflow:auto;border-radius:10px;border:1px solid rgba(71,194,235,0.1);}
+table{width:100%;font-size:12px;border-collapse:collapse;}
+thead tr{border-bottom:1px solid rgba(71,194,235,0.1);background:rgba(71,194,235,0.05);}
+th{padding:8px 10px;text-align:left;font-weight:600;color:#47c2eb;font-size:10px;letter-spacing:0.08em;}
+tbody tr{border-bottom:1px solid rgba(71,194,235,0.05);transition:background 0.15s;}
+tbody tr:hover{background:rgba(71,194,235,0.06);}
+td{padding:7px 10px;color:rgb(226,232,240);}
+.impact-badge{font-size:11px;font-weight:600;}
+/* SECTION LABEL */
+.section-label{font-size:11px;letter-spacing:0.1em;font-weight:600;text-transform:uppercase;color:rgb(148,163,184);margin-bottom:14px;}
+/* HIDDEN */
+.hidden{display:none!important;}
+/* ACTIONS ROW */
+.actions-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;}
+/* TAB PANEL */
+.tab-panel{display:none;}
+.tab-panel.active{display:block;}
+/* ACCURACY BADGE */
+.accuracy-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;background:rgba(139,92,246,0.15);border:1px solid rgba(139,92,246,0.3);border-radius:20px;font-size:12px;color:#a78bfa;font-weight:600;margin-top:8px;}
+/* LEARNED BADGE */
+.learned-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.25);border-radius:10px;font-size:11px;color:#22c55e;font-weight:600;}
+@media(max-width:700px){.grid-2{grid-template-columns:1fr;}.grid-3{grid-template-columns:1fr 1fr;}}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-logo">AI</div>
+    <button class="tab-btn active" onclick="switchTab('predict')" id="btn-predict">
+      ◆<span class="tab-tooltip">Predict</span>
+    </button>
+    <button class="tab-btn" onclick="switchTab('whatif')" id="btn-whatif">
+      ⚡<span class="tab-tooltip">What-If</span>
+    </button>
+    <button class="tab-btn" onclick="switchTab('add')" id="btn-add">
+      ＋<span class="tab-tooltip">Add Data</span>
+    </button>
+    <button class="tab-btn" onclick="switchTab('stats')" id="btn-stats">
+      ▣<span class="tab-tooltip">Stats</span>
+    </button>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="container">
+      <!-- HEADER -->
+      <div class="header">
+        <div class="header-sub">AI Impact on Students · Pakistan 2026</div>
+        <h1>Grade Impact Predictor</h1>
+        <p id="header-sub-text">k-NN classifier trained on 100 students · Predicts: Improved / No Change / Slight Decline</p>
+      </div>
+
+      <!-- ══ PREDICT TAB ══════════════════════════════════════════════════ -->
+      <div class="tab-panel active" id="panel-predict">
+        <div class="grid-2" style="margin-bottom:20px;">
+          <!-- Form -->
+          <div class="card">
+            <div style="font-size:14px;font-weight:600;color:rgb(226,232,240);margin-bottom:4px;">Student Profile</div>
+            <div style="font-size:12px;color:rgb(148,163,184);margin-bottom:18px;">Adjust values then click Predict</div>
+
+            <label class="label">Age: <span id="age-val" style="color:#47c2eb;">19</span></label>
+            <input type="range" min="15" max="25" value="19" oninput="document.getElementById('age-val').textContent=this.value;clearResult();" id="inp-age">
+            <div class="range-labels"><span>15</span><span>25</span></div>
+
+            <label class="label" style="margin-top:14px;">Daily AI Usage: <span id="hours-val" style="color:#47c2eb;">2.5h</span></label>
+            <input type="range" min="0.5" max="6" step="0.1" value="2.5" oninput="document.getElementById('hours-val').textContent=parseFloat(this.value).toFixed(1)+'h';clearResult();" id="inp-hours">
+            <div class="range-labels"><span>0.5h</span><span>6h</span></div>
+
+            <div style="margin-top:14px;">
+              <label class="label">Gender</label>
+              <select class="select-field" id="inp-gender" onchange="clearResult()">
+                <option>Female</option><option>Male</option>
+              </select>
+            </div>
+            <div style="margin-top:12px;">
+              <label class="label">Education Level</label>
+              <select class="select-field" id="inp-edu" onchange="clearResult()">
+                <option>School</option><option>College</option><option selected>University</option>
+              </select>
+            </div>
+            <div style="margin-top:12px;">
+              <label class="label">City</label>
+              <select class="select-field" id="inp-city" onchange="clearResult()">
+                <option>Lahore</option><option>Multan</option><option selected>Karachi</option><option>Islamabad</option><option>Faisalabad</option>
+              </select>
+            </div>
+            <div style="margin-top:12px;">
+              <label class="label">AI Tool Used</label>
+              <select class="select-field" id="inp-tool" onchange="clearResult()">
+                <option selected>ChatGPT</option><option>Copilot</option><option>Grammarly</option><option>Gemini</option><option>Notion AI</option>
+              </select>
+            </div>
+            <div style="margin-top:12px;">
+              <label class="label">Purpose</label>
+              <select class="select-field" id="inp-purpose" onchange="clearResult()">
+                <option>Writing</option><option selected>Learning</option><option>Research</option><option>Coding</option><option>Homework</option>
+              </select>
+            </div>
+
+            <button class="btn btn-green" id="predict-btn" onclick="runPredict()">▶  Run k-NN Prediction</button>
+            <div style="margin-top:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <div class="accuracy-pill" id="accuracy-pill">🧠 Model Accuracy: Calculating…</div>
+              <div class="learned-badge hidden" id="learned-badge">✓ Self-trained</div>
+            </div>
+          </div>
+
+          <!-- Result -->
+          <div class="card result-center" id="result-panel">
+            <div class="result-placeholder" id="result-placeholder">Set student profile and click Predict</div>
+            <div class="hidden" id="result-content">
+              <div class="gauge-wrap">
+                <div class="gauge-inner">
+                  <svg id="gauge-svg" width="180" height="180" style="transform:rotate(-90deg);display:block;">
+                    <circle cx="90" cy="90" r="80" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="10"/>
+                    <circle id="gauge-arc" cx="90" cy="90" r="80" fill="none" stroke="#22c55e" stroke-width="10"
+                      stroke-dasharray="502.65" stroke-dashoffset="502.65" stroke-linecap="round"
+                      style="transition:stroke-dashoffset 0.7s ease,stroke 0.4s;"/>
+                  </svg>
+                  <div class="gauge-text">
+                    <div class="gauge-pct" id="gauge-pct">--</div>
+                    <div class="gauge-label-small">Confidence</div>
+                  </div>
+                </div>
+                <div class="gauge-prediction" id="gauge-prediction">--</div>
+              </div>
+              <div style="text-align:center;margin-top:4px;">
+                <div class="section-label" style="margin-bottom:8px;">Neighbor Votes (k=7)</div>
+                <div class="votes-row" id="votes-row"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI Advisor Explanation -->
+        <div class="card hidden" id="explanation-card">
+          <div class="explanation-box">
+            <div class="caption">✦  AI ADVISOR EXPLANATION</div>
+            <div id="explanation-loading" class="spinner-row hidden">
+              <div class="spinner"></div><span>Generating personalized insight…</span>
+            </div>
+            <div id="explanation-text" class="explanation-text"></div>
+          </div>
+
+          <!-- Smart Tips -->
+          <div class="tips-box hidden" id="tips-box">
+            <div class="caption">💡 AGENT RECOMMENDATIONS</div>
+            <div id="tips-content"></div>
+          </div>
+
+          <!-- Feedback: Actual Result -->
+          <div class="feedback-box hidden" id="feedback-box">
+            <div class="caption">🎯 SELF-TRAINING FEEDBACK — What Was the Actual Result?</div>
+            <div class="feedback-row">
+              <span class="feedback-label">Tell us the actual impact:</span>
+              <button class="feedback-btn fb-improved" onclick="saveFeedback('Improved')">✓ Improved</button>
+              <button class="feedback-btn fb-nochange" onclick="saveFeedback('No Change')">→ No Change</button>
+              <button class="feedback-btn fb-decline" onclick="saveFeedback('Slight Decline')">↓ Slight Decline</button>
+            </div>
+            <div class="feedback-saved" id="feedback-saved">✓ Feedback saved! Model has updated its dataset.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ WHAT-IF TAB ══════════════════════════════════════════════════ -->
+      <div class="tab-panel" id="panel-whatif">
+        <div class="grid-2" style="margin-bottom:20px;">
+          <div class="card">
+            <div style="font-size:14px;font-weight:600;color:rgb(226,232,240);margin-bottom:4px;">What-If Scenario Analyzer</div>
+            <div style="font-size:12px;color:rgb(148,163,184);margin-bottom:18px;">See which changes can improve your prediction</div>
+
+            <label class="label">Age: <span id="wi-age-val" style="color:#2dd4bf;">19</span></label>
+            <input type="range" min="15" max="25" value="19" oninput="document.getElementById('wi-age-val').textContent=this.value;" id="wi-age" style="accent-color:#2dd4bf;">
+            <div class="range-labels"><span>15</span><span>25</span></div>
+
+            <label class="label" style="margin-top:14px;">Daily AI Usage: <span id="wi-hours-val" style="color:#2dd4bf;">2.5h</span></label>
+            <input type="range" min="0.5" max="6" step="0.1" value="2.5" oninput="document.getElementById('wi-hours-val').textContent=parseFloat(this.value).toFixed(1)+'h';" id="wi-hours" style="accent-color:#2dd4bf;">
+            <div class="range-labels"><span>0.5h</span><span>6h</span></div>
+
+            <div style="margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+              <div><label class="label">Gender</label>
+                <select class="select-field" id="wi-gender"><option>Female</option><option>Male</option></select></div>
+              <div><label class="label">Education Level</label>
+                <select class="select-field" id="wi-edu"><option>School</option><option>College</option><option selected>University</option></select></div>
+              <div><label class="label">City</label>
+                <select class="select-field" id="wi-city"><option>Lahore</option><option>Multan</option><option selected>Karachi</option><option>Islamabad</option><option>Faisalabad</option></select></div>
+              <div><label class="label">AI Tool Used</label>
+                <select class="select-field" id="wi-tool"><option selected>ChatGPT</option><option>Copilot</option><option>Grammarly</option><option>Gemini</option><option>Notion AI</option></select></div>
+              <div><label class="label">Purpose</label>
+                <select class="select-field" id="wi-purpose"><option>Writing</option><option selected>Learning</option><option>Research</option><option>Coding</option><option>Homework</option></select></div>
+            </div>
+
+            <button class="btn btn-blue" onclick="runWhatIf()" style="margin-top:18px;">⚡ Analyze All Scenarios</button>
+          </div>
+
+          <div class="card" id="whatif-result-panel">
+            <div style="font-size:14px;font-weight:600;color:#2dd4bf;margin-bottom:16px;">Scenario Comparison</div>
+            <div id="whatif-results" style="color:rgb(148,163,184);font-size:13px;">Configure profile and click Analyze to see all possible outcomes.</div>
+          </div>
+        </div>
+
+        <div class="card hidden" id="whatif-suggestions-card">
+          <div class="whatif-box" style="margin-top:0;">
+            <div class="caption">🔮 AGENT SUGGESTS — Make These Changes</div>
+            <div id="whatif-suggestions"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ ADD DATA TAB ══════════════════════════════════════════════════ -->
+      <div class="tab-panel" id="panel-add">
+        <div class="grid-2">
+          <div class="card">
+            <div style="font-size:14px;font-weight:600;color:rgb(226,232,240);margin-bottom:4px;">Add Student Record</div>
+            <div style="font-size:12px;color:rgb(148,163,184);margin-bottom:18px;">Saved locally in browser. Model automatically retrains on new data.</div>
+
+            <label class="label">Age: <span id="add-age-val" style="color:#f59e0b;">20</span></label>
+            <input type="range" min="15" max="30" value="20" oninput="document.getElementById('add-age-val').textContent=this.value;" id="add-age" style="accent-color:#f59e0b;">
+            <div class="range-labels"><span>15</span><span>30</span></div>
+
+            <label class="label" style="margin-top:14px;">Daily AI Usage: <span id="add-hours-val" style="color:#f59e0b;">2h</span></label>
+            <input type="range" min="0.5" max="8" step="0.1" value="2" oninput="document.getElementById('add-hours-val').textContent=parseFloat(this.value).toFixed(1)+'h';" id="add-hours" style="accent-color:#f59e0b;">
+            <div class="range-labels"><span>0.5h</span><span>8h</span></div>
+
+            <div style="margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+              <div><label class="label">Gender</label>
+                <select class="select-field" id="add-gender"><option>Female</option><option>Male</option></select></div>
+              <div><label class="label">Education Level</label>
+                <select class="select-field" id="add-edu"><option>School</option><option>College</option><option selected>University</option></select></div>
+              <div><label class="label">City</label>
+                <select class="select-field" id="add-city"><option>Lahore</option><option>Multan</option><option selected>Karachi</option><option>Islamabad</option><option>Faisalabad</option></select></div>
+              <div><label class="label">AI Tool Used</label>
+                <select class="select-field" id="add-tool"><option>ChatGPT</option><option>Copilot</option><option>Grammarly</option><option>Gemini</option><option>Notion AI</option></select></div>
+              <div><label class="label">Purpose</label>
+                <select class="select-field" id="add-purpose"><option>Writing</option><option selected>Learning</option><option>Research</option><option>Coding</option><option>Homework</option></select></div>
+              <div><label class="label">Impact on Grades</label>
+                <select class="select-field" id="add-impact"><option selected>Improved</option><option>No Change</option><option>Slight Decline</option></select></div>
+              <div><label class="label">Satisfaction Level</label>
+                <select class="select-field" id="add-satisfaction"><option>Low</option><option selected>Medium</option><option>High</option></select></div>
+            </div>
+            <button class="btn btn-amber" id="add-btn" onclick="addRecord()">Add Record</button>
+            <div class="alert alert-green hidden" id="add-success">✓ Record added successfully!</div>
+            <div class="alert alert-red hidden" id="add-error">Failed to save. Try again.</div>
+            <div class="alert alert-purple hidden" id="add-retrain">🧠 Model retrained on updated dataset!</div>
+          </div>
+
+          <div class="card">
+            <div style="font-size:14px;font-weight:600;color:rgb(226,232,240);margin-bottom:4px;">Latest Records</div>
+            <div style="font-size:12px;color:rgb(148,163,184);margin-bottom:14px;">Total in dataset: <span id="records-count">100</span></div>
+            <div class="data-table-wrap">
+              <table>
+                <thead><tr><th>Age</th><th>Gender</th><th>Tool</th><th>Hours</th><th>Impact</th><th>Source</th></tr></thead>
+                <tbody id="records-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ STATS TAB ══════════════════════════════════════════════════════ -->
+      <div class="tab-panel" id="panel-stats">
+        <div class="card col-full" style="margin-bottom:16px;">
+          <div class="actions-row">
+            <button class="btn btn-amber btn-sm" onclick="exportCSV()">↓ Export CSV</button>
+            <button class="btn btn-red btn-sm" onclick="clearLocalData()">🗑 Clear Added Data</button>
+            <span style="font-size:12px;color:rgb(148,163,184);">Base: 100 rows &nbsp;·&nbsp; Locally added: <span id="extra-count">0</span> &nbsp;·&nbsp; Feedback records: <span id="feedback-count">0</span></span>
+          </div>
+        </div>
+        <div class="grid-3" style="margin-bottom:16px;">
+          <div class="card"><div class="section-label">Total Records</div><div class="big-num" style="color:#47c2eb;" id="stat-total">100</div></div>
+          <div class="card"><div class="section-label">Avg Daily Use</div><div class="big-num" style="color:#f59e0b;" id="stat-hours">2.7h</div></div>
+          <div class="card"><div class="section-label">Model Accuracy</div><div class="big-num" style="color:#22c55e;" id="stat-accuracy">--%</div></div>
+        </div>
+        <div class="card" style="margin-bottom:16px;">
+          <div class="section-label">Grade Impact Distribution</div>
+          <div id="impact-bars"></div>
+        </div>
+        <div class="card" style="margin-bottom:16px;">
+          <div class="section-label">AI Tool Usage</div>
+          <div id="tool-bars"></div>
+        </div>
+        <div class="card hidden" id="feedback-accuracy-card">
+          <div class="section-label">Feedback-based Accuracy (Self-Training)</div>
+          <div id="feedback-accuracy-content"></div>
+        </div>
+      </div>
+
+    </div><!-- /container -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<script>
+// ══════════════════════════════════════════════════════════════════════════════
+// FULL 100-ROW DATASET
+// ══════════════════════════════════════════════════════════════════════════════
+const BASE_DATA = [
+  {Age:15,Gender:"Female",Education_Level:"School",City:"Lahore",AI_Tool_Used:"ChatGPT",Daily_Usage_Hours:0.8,Purpose:"Writing",Impact_on_Grades:"Slight Decline",Satisfaction_Level:"Low"},
+  {Age:15,Gender:"Female",Education_Level:"College",City:"Multan",AI_Tool_Used:"Copilot",Daily_Usage_Hours:1.6,Purpose:"Learning",Impact_on_Grades:"No Change",Satisfaction_Level:"High"},
+  {Age:16,Gender:"Female",Education_Level:"College",City:"Multan",AI_Tool_Used:"ChatGPT",Daily_Usage_Hours:1.8,Purpose:"Research",Impact_on_Grades:"Improved",Satisfaction_Level:"Low"},
+  {Age:22,Gender:"Male",Education_Level:"University",City:"Karachi",AI_Tool_Used:"ChatGPT",Daily_Usage_Hours:4.2,Purpose:"Learning",Impact_on_Grades:"Improved",Satisfaction_Level:"High"},
+  {Age:16,Gender:"Male",Education_Level:"School",City:"Multan",AI_Tool_Used:"ChatGPT",Daily_Usage_Hours:1.8,Purpose:"Coding",Impact_on_Grades:"Improved",Satisfaction_Level:"Medium"},
+  {Age:15,Gender:"Female",Education_Level:"School",City:"Multan",AI_Tool_Used:"Grammarly",Daily_Usage_Hours:4.1,Purpose:"Learning",Impact_on_Grades:"Improved",Satisfaction_Level:"Low"},
+  {Age:19,Gender:"Male",Education_Level:"School",City:"Islamabad",AI_Tool_Used:"Copilot",Daily_Usage_Hours:2.0,Purpose:"Research",Impact_on_Grades:"Slight Decline",Satisfaction_Level:"Low"},
+  {Age:25,Gender:"Male",Education_Level:"University",City:"Karachi",AI_Tool_Used:"Grammarly",Daily_Usage_Hours:4.2,Purpose:"Coding",Impact_on_Grades:"Slight Decline",Satisfaction_Level:"High"},
+  {Age:20,Gender:"Male",Education_Level:"University",City:"Karachi",AI_Tool_Used:"Gemini",Daily_Usage_Hours:3.2,Purpose:"Homework",Impact_on_Grades:"Slight Decline",Satisfaction_Level:"Medium"},
+  {Age:21,Gender:"Male",Education_Level:"College",City:"Lahore",AI_Tool_Used:"Grammarly",Daily_Usage_Hours:3.6,Purpose:"Writing",Impact_on_Grades:"No Change",Satisfaction_Level:"Low"},
+  {Age:22,Gender:"Female",Education_Level:"College",City:"Multan",AI_Tool_Used:"Grammarly",Daily_Usage_Hours:3.9,Purpose:"Writing",Impact_on_Grades:"No Change",Satisfaction_Level:"Medium"},
+  {Age:20,Gender:"Male",Education_Level:"College",City:"Multan",AI_Tool_Used:"ChatGPT",Daily_Usage_Hours:3.4,Purpose:"Research",Impact_on_Grades:"Slight Decline",Satisfaction_Level:"High"},
+  {Age:20,Gender:"Male",Education_Level:"School",City:"Multan",AI_Tool_Used:"Gemini",Daily_Usage_Hours:0.7,Purpose:"Coding",Impact_on_Grades:"Improved",Satisfaction_Level:"High"},
+  {Age:16,Gender:"Female",Education_Level:"College",City:"Multan",AI_Tool_Used:"Gemini",Daily_Usage_Hours:4.8,Purpose:"Homework",Impact_on_Grades:"No Change",Satisfaction_Level:"Medium"},
+  {Age:23,Gender:"Male",Education_Level:"University",City:"Multan",AI_Tool_Used:"Copilot",Daily_Usage_Hours:3.7,Purpose:"Homework",Impact_on_Grades:"Improved",Satisfaction_Level:"High"},
+  {Age:16,Gender:"Female",Education_Level:"University",City:"Islamabad",AI_Tool_Used:"Grammarly",Daily_Usage_Hours:1.1,Purpose:"Writing",Impact_on_Grades:"No Change",Satisfaction_Level:"High"},
+  {Age:16,Gender:"Male",Education_Level:"University",City:"Karachi",AI_Tool_Used:"ChatGPT",Daily_Usage_Hours:0.7,Purpose:"Homework",Impact_on_Grades:"No Change",Satisfaction_Level:"Medium"},
+  {Age:22,Gender:"Male",Education_Level:"University",City:"Lahore",AI_Tool_Used:"ChatGPT",Daily_Usage_Hours:4.9,Purpose:"Coding",Impact_on_Grades:"Improved",Satisfaction_Level:"Low"},
+  {Age:20,Gender:"Female",Education_Level:"School",City:"Multan",AI_Tool_Used:"ChatGPT",Daily_Usage_Hours:4.1,Purpose:"Research",Impact_on_Grades:"No Change",Satisfaction_Level:"Low"},
+  {Age:22,Gender:"Male",Education_Level:"School",City:"Multan",AI_Tool_Used:"Gemini",Daily_Usage_Hours:5.0,Purpose:"Homework",Impact_on_Grades:"No Change",Satisfaction_Level:"High"},
+  {Age:21,Gender:"Male",Education_Level:"School",City:"Islamabad",AI_Tool_Used:"Grammarly",Daily_Usage_Hours:5.2,Purpose:"Homework",Impact_on_Grades:"Slight Decline",Satisfaction_Level:"Low"},
+  {Age:21,Gender:"Male",Education_Level:"School",City:"Islamabad",AI_Tool_Used:"Grammarly",Daily_Usage_Hours:2.7,Purpose:"Coding",Impact_on_Grades:"Slight Decline",Satisfaction_Level:"Medium"},
+  {Age:25,Gender:"Female",Education_Level:"School",City:"Islamabad",AI_Tool_Used:"Gemini",Daily_Usage_Hours:0.6,Purpose:"Research",Impact_on_Grades:"No Change",Satisfaction_Level:"High"},
+  {Age:16,Gender:"Male",Education_Level:"University",City:"Islamabad",AI_Tool_Used:"Grammarly",Daily_Usage_Hours:1.3,Purpose:"Learning",Impact_on_Grades:"Slight Decline",Satisfaction_Level:"High"},
+  {Age:21,Gender:"Female",Education_Level:"College",City:"Lahore",AI_Tool_Used:"ChatGPT",Daily_Usage_Hours:5.5,Purpose:"Homework",Impact_on_Grades:"Improved",Satisfaction_Level:"Low"},
+  {Age:16,Gender:"Female",Education_Level:"University",City:"Multan",AI_Tool_Used:"ChatGPT",Daily_Usage_Hours:1.8,Purpose:"Homework",Impact_on_Grades:"No Change",Satisfaction_Level:"High"},
+  {Age:19,Gender:"Male",Education_Level:"School",City:"Lahore",AI_Tool_Used:"Notion AI",Daily_Usage_Hours:1.1,Purpose:"Writing",Impact_on_Grades:"Improved",Satisfaction_Level:"High"},
+  {Age:20,Gender:"Male",Education_Level:"School",City:"Faisalabad",AI_Tool_Used:"Copilot",Daily_Usage_Hours:4.8,Purpose:"Coding",Impact_on_Grades:"No Change",Satisfaction_Level:"Low"},
+  {Age:16,Gender:"Male",Education_Level:"School",City:"Multan",AI_Tool_Used:"ChatGPT",Daily_Usage_Hours:2.3,Purpose:"Homework",Impact_on_Grades:"Improved",Satisfaction_Level:"Medium"},
+  {Age:21,Gender:"Male",Education_Level:"School",City:"Multan",AI_Tool_Used:"Grammarly",Daily_Usage_Hours:0.7,Purpose:"Writing",Impact_on_Grades:"Slight Decline",Satisfaction_Level:"Medium"},
+  {Age:15,Gender:"Male",Education_Level:"University",City:"Karachi",AI_Tool_Used:"Gemini",Daily_Usage_Hours:3.2,Purpose:"Research",Impact_on_Grades:"Improved",Satisfaction_Level:"High"},
+  {Age:16,Gender:"Female",Education_Level:"College",City:"Faisalabad",AI_Tool_Used:"Gemini",Daily_Usage_Hours:4.0,Purpose:"Research",Impact_on_Grades:"Slight Decline",Satisfaction_Level:"Low"},
+  {Age:22,Gender:"Male",Education_Level:"School",City:"Karachi",AI_Tool_Used:"Copilot",Daily_Usage_Hours:1.8,Purpose:"Writing",Impact_on_Grades:"No Change",Satisfaction_Level:"High"},
+  {Age:15,Gender:"Male",Education_Level:"University",City:"Islamabad",AI_Tool_Used:"Gemini",Daily_Usage_Hours:3.6,Purpose:"Research",Impact_on_Grades:"Improved",Satisfaction_Level:"High"},
+  {Age:23,Gender:"Female",Education_Level:"School",City:"Multan",AI_Tool_Used:"Gemini",Daily_Usage_Hours:1.4,Purpose:"Coding",Impact_on_Grades:"Improved",Satisfaction_Level:"High"},
+  {Age:20,Gender:"Male",Education_Level:"University",City:"Faisalabad",AI_Tool_Used:"Copilot",Daily_Usage_Hours:4.8,Purpose:"Coding",Impact_on_Grades:"Improved",Satisfaction_Level:"Low"},
+  {Age:15,Gender:"Female",Education_Level:"College",City:"Karachi",AI_Tool_Used:"Gemini",Daily_Usage_Hours:4.3,Purpose:"Coding",Impact_on_Grades:"Slight Decline",Satisfaction_Level:"Low"},
+  {Age:25,Gender:"Female",Education_Level:"School",City:"Faisalabad",AI_Tool_Used:"ChatGPT",Daily_Usage_Hours:0.7,Purpose:"Coding",Impact_on_Grades:"Improved",Satisfaction_Level:"Low"},
+  {Age:20,Gender:"Female",Education_Level:"College",City:"Faisalabad",AI_Tool_Used:"Gemini",Daily_Usage_Hours:2.3,Purpose:"Learning",Impact_on_Grades:"No Change",Satisfaction_Level:"Medium"},
+  {Age:19,Gender:"Male",Education_Level:"University",City:"Faisalabad",AI_Tool_Used:"Grammarly",Daily_Usage_Hours:5.0,Purpose:"Research",Impact_on_Grades:"Slight Decline",Satisfaction_Level:"High"},
+  {Age:18,Gender:"Female",Education_Level:"School",City:"Lahore",AI_Tool_Used:"Copilot",Daily_Usage_Hours:0.8,Purpose:"Writing",Impact_on_Grades:"No Change",Satisfaction_Level:"Low"},
+  {Age:20,Gender:"Female",Education_Level:"College",City:"Lahore",AI_Tool_Used:"Grammarly",Daily_Usage_Hours:3.4,Purpose:"Learning",Impact_on_Grades:"Slight Decline",Satisfaction_Level:"Low"},
+  {Age:25,Gender:"Female",Education_Level:"School",City:"Karachi",AI_Tool_Used:"Gemini",Daily_Usage_Hours:0.9,Purpose:"Homework",Impact_on_Grades:"Slight Decline",Satisfaction_Level:"Medium"},
+  {Age:18,Gender:"Male",Education_Level:"School",City:"Karachi",AI_Tool_Used:"Copilot",Daily_Usage_Hours:5.5,Purpose:"Coding",Impact_on_Grades:"No Change",Satisfaction_Level:"Medium"},
+  {Age:23,Gender:"Female",Education_Level:"School",City:"Islamabad",AI_Tool_Used:"Copilot",Daily_Usage_Hours:4.3,Purpose:"Homework",Impact_on_Grades:"Improved",Satisfaction_Level:"Low"},
+  {Age:15,Gender:"Female",Education_Level:"College",City:"Multan",AI_Tool_Used:"Notion AI",Daily_Usage_Hours:3.6,Purpose:"Learning",Impact_on_Grades:"Slight Decline",Satisfaction_Level:"Low"},
+  {Age:23,Gender:"Male",Education_Level:"School",City:"Islamabad",AI_Tool_Used:"Gemini",Daily_Usage_Hours:3.2,Purpose:"Coding",Impact_on_Grades:"Improved",Satisfaction_Level:"Low"},
+  {Age:19,Gender:"Female",Education_Level:"School",City:"Lahore",AI_Tool_Used:"ChatGPT",Daily_Usage_Hours:0.8,Purpose:"Homework",Impact_on_Grades:"No Change",Satisfaction_Level:"Medium"},
+  {Age:19,Gender:"Female",Education_Level:"School",City:"Faisalabad",AI_Tool_Used:"ChatGPT",Daily_Usage_Hours:5.5,Purpose:"Coding",Impact_on_Grades:"Improved",Satisfaction_Level:"High"},
+  {Age:25,Gender:"Female",Education_Level:"College",City:"Lahore",AI_Tool_Used:"Gemini",Daily_Usage_Hours:2.3,Purpose:"Research",Impact_on_Grades:"No Change",Satisfaction_Level:"Low"},
+  {Age:25,Gender:"Female",Education_Level:"University",City:"Faisalabad",AI_Tool_Used:"Notion AI",Daily_Usage_Hours:1.9,Purpose:"Research",Impact_on_Grades:"Improved",Satisfaction_Level:"Medium"},
+  {Age:16,Gender:"Female",Education_Level:"University",City:"Lahore",AI_Tool_Used:"Notion AI",Daily_Usage_Hours:0.7,Purpose:"Learning",Impact_on_Grades:"Improved",Satisfaction_Level:"Medium"},
+  {Age:23,Gender:"Female",Education_Level:"School",City:"Karachi",AI_Tool_Used:"ChatGPT",Daily_Usage_Hours:4.3,Purpose:"Homework",Impact_on_Grades:"Slight Decline",Satisfaction_Level:"Medium"},
+  {Age:25,Gender:"Female",Education_Level:"School",City:"Islamabad",AI_Tool_Used:"Grammarly",Daily_Usage_Hours:2.5,Purpose:"Research",Impact_on_Grades:"No Change",Satisfaction_Level:"Medium"},
+  {Age:17,Gender:"Female",Education_Level:"School",City:"Multan",AI_Tool_Used:"Grammarly",Daily_Usage_Hours:1.9,Purpose:"Research",Impact_on_Grades:"No Change",Satisfaction_Level:"Medium"},
+  {Age:25,Gender:"Female",Education_Level:"School",City:"Karachi",AI_Tool_Used:"Notion AI",Daily_Usage_Hours:2.2,Purpose:"Learning",Impact_on_Grades:"Slight Decline",Satisfaction_Level:"High"},
+  {Age:17,Gender:"Female",Education_Level:"School",City:"Faisalabad",AI_Tool_Used:"Gemini",Daily_Usage_Hours:0.8,Purpose:"Writing",Impact_on_Grades:"Improved",Satisfaction_Level:"Low"},
+  {Age:16,Gender:"Male",Education_Level:"School",City:"Lahore",AI_Tool_Used:"Grammarly",Daily_Usage_Hours:3.8,Purpose:"Homework",Impact_on_Grades:"Improved",Satisfaction_Level:"Low"},
+  {Age:18,Gender:"Male",Education_Level:"University",City:"Islamabad",AI_Tool_Used:"Grammarly",Daily_Usage_Hours:4.5,Purpose:"Homework",Impact_on_Grades:"Improved",Satisfaction_Level:"Low"},
+  {Age:21,Gender:"Female",Education_Level:"College",City:"Lahore",AI_Tool_Used:"Notion AI",Daily_Usage_Hours:3.0,Purpose:"Research",Impact_on_Grades:"Improved",Satisfaction_Level:"Medium"},
+  {Age:19,Gender:"Male",Education_Level:"College",City:"Islamabad",AI_Tool_Used:"Notion AI",Daily_Usage_Hours:3.1,Purpose:"Learning",Impact_on_Grades:"Slight Decline",Satisfaction_Level:"High"},
+  {Age:15,Gender:"Female",Education_Level:"School",City:"Lahore",AI_Tool_Used:"ChatGPT",Daily_Usage_Hours:5.9,Purpose:"Coding",Impact_on_Grades:"Improved",Satisfaction_Level:"High"},
+  {Age:16,Gender:"Female",Education_Level:"College",City:"Lahore",AI_Tool_Used:"Grammarly",Daily_Usage_Hours:2.5,Purpose:"Coding",Impact_on_Grades:"No Change",Satisfaction_Level:"Low"},
+  {Age:22,Gender:"Male",Education_Level:"School",City:"Faisalabad",AI_Tool_Used:"Copilot",Daily_Usage_Hours:3.2,Purpose:"Homework",Impact_on_Grades:"No Change",Satisfaction_Level:"Medium"},
+  {Age:23,Gender:"Male",Education_Level:"College",City:"Multan",AI_Tool_Used:"Gemini",Daily_Usage_Hours:1.4,Purpose:"Research",Impact_on_Grades:"No Change",Satisfaction_Level:"Low"},
+  {Age:23,Gender:"Female",Education_Level:"School",City:"Faisalabad",AI_Tool_Used:"Copilot",Daily_Usage_Hours:0.6,Purpose:"Homework",Impact_on_Grades:"No Change",Satisfaction_Level:"Medium"},
+  {Age:22,Gender:"Male",Education_Level:"School",City:"Faisalabad",AI_Tool_Used:"Copilot",Daily_Usage_Hours:3.3,Purpose:"Writing",Impact_on_Grades:"Slight Decline",Satisfaction_Level:"High"},
+  {Age:19,Gender:"Male",Education_Level:"School",City:"Multan",AI_Tool_Used:"Grammarly",Daily_Usage_Hours:4.2,Purpose:"Homework",Impact_on_Grades:"Improved",Satisfaction_Level:"Medium"},
+  {Age:18,Gender:"Male",Education_Level:"University",City:"Lahore",AI_Tool_Used:"Copilot",Daily_Usage_Hours:4.2,Purpose:"Learning",Impact_on_Grades:"Improved",Satisfaction_Level:"High"},
+  {Age:16,Gender:"Male",Education_Level:"School",City:"Multan",AI_Tool_Used:"Notion AI",Daily_Usage_Hours:1.0,Purpose:"Homework",Impact_on_Grades:"No Change",Satisfaction_Level:"Medium"},
+  {Age:19,Gender:"Male",Education_Level:"School",City:"Islamabad",AI_Tool_Used:"Grammarly",Daily_Usage_Hours:3.0,Purpose:"Learning",Impact_on_Grades:"Slight Decline",Satisfaction_Level:"Low"},
+  {Age:19,Gender:"Female",Education_Level:"College",City:"Faisalabad",AI_Tool_Used:"Gemini",Daily_Usage_Hours:5.8,Purpose:"Learning",Impact_on_Grades:"No Change",Satisfaction_Level:"High"},
+  {Age:15,Gender:"Male",Education_Level:"University",City:"Faisalabad",AI_Tool_Used:"Notion AI",Daily_Usage_Hours:4.7,Purpose:"Homework",Impact_on_Grades:"No Change",Satisfaction_Level:"Low"},
+  {Age:22,Gender:"Male",Education_Level:"School",City:"Multan",AI_Tool_Used:"Notion AI",Daily_Usage_Hours:4.7,Purpose:"Writing",Impact_on_Grades:"Improved",Satisfaction_Level:"Low"},
+  {Age:16,Gender:"Male",Education_Level:"University",City:"Lahore",AI_Tool_Used:"Grammarly",Daily_Usage_Hours:4.0,Purpose:"Coding",Impact_on_Grades:"Slight Decline",Satisfaction_Level:"Low"},
+  {Age:23,Gender:"Male",Education_Level:"University",City:"Multan",AI_Tool_Used:"Copilot",Daily_Usage_Hours:2.0,Purpose:"Learning",Impact_on_Grades:"Improved",Satisfaction_Level:"Medium"},
+  {Age:19,Gender:"Female",Education_Level:"College",City:"Islamabad",AI_Tool_Used:"ChatGPT",Daily_Usage_Hours:5.7,Purpose:"Coding",Impact_on_Grades:"Improved",Satisfaction_Level:"Medium"},
+  {Age:16,Gender:"Female",Education_Level:"College",City:"Lahore",AI_Tool_Used:"Grammarly",Daily_Usage_Hours:3.2,Purpose:"Research",Impact_on_Grades:"No Change",Satisfaction_Level:"Medium"},
+  {Age:19,Gender:"Male",Education_Level:"College",City:"Karachi",AI_Tool_Used:"Notion AI",Daily_Usage_Hours:1.7,Purpose:"Learning",Impact_on_Grades:"No Change",Satisfaction_Level:"Low"},
+  {Age:16,Gender:"Male",Education_Level:"School",City:"Karachi",AI_Tool_Used:"Notion AI",Daily_Usage_Hours:4.9,Purpose:"Research",Impact_on_Grades:"Improved",Satisfaction_Level:"Low"},
+  {Age:25,Gender:"Female",Education_Level:"University",City:"Lahore",AI_Tool_Used:"ChatGPT",Daily_Usage_Hours:0.6,Purpose:"Learning",Impact_on_Grades:"Improved",Satisfaction_Level:"Medium"},
+  {Age:16,Gender:"Male",Education_Level:"College",City:"Faisalabad",AI_Tool_Used:"Gemini",Daily_Usage_Hours:4.7,Purpose:"Research",Impact_on_Grades:"Slight Decline",Satisfaction_Level:"Medium"},
+  {Age:23,Gender:"Male",Education_Level:"University",City:"Multan",AI_Tool_Used:"Gemini",Daily_Usage_Hours:1.9,Purpose:"Homework",Impact_on_Grades:"No Change",Satisfaction_Level:"Low"},
+  {Age:17,Gender:"Male",Education_Level:"College",City:"Lahore",AI_Tool_Used:"Grammarly",Daily_Usage_Hours:5.2,Purpose:"Learning",Impact_on_Grades:"Slight Decline",Satisfaction_Level:"Low"},
+  {Age:25,Gender:"Female",Education_Level:"College",City:"Islamabad",AI_Tool_Used:"Notion AI",Daily_Usage_Hours:1.7,Purpose:"Coding",Impact_on_Grades:"No Change",Satisfaction_Level:"High"},
+  {Age:19,Gender:"Male",Education_Level:"College",City:"Karachi",AI_Tool_Used:"Gemini",Daily_Usage_Hours:0.5,Purpose:"Coding",Impact_on_Grades:"No Change",Satisfaction_Level:"Low"},
+  {Age:17,Gender:"Female",Education_Level:"University",City:"Lahore",AI_Tool_Used:"Copilot",Daily_Usage_Hours:5.6,Purpose:"Research",Impact_on_Grades:"Slight Decline",Satisfaction_Level:"Medium"},
+  {Age:20,Gender:"Female",Education_Level:"College",City:"Multan",AI_Tool_Used:"ChatGPT",Daily_Usage_Hours:3.3,Purpose:"Homework",Impact_on_Grades:"Improved",Satisfaction_Level:"Low"},
+  {Age:15,Gender:"Female",Education_Level:"School",City:"Multan",AI_Tool_Used:"ChatGPT",Daily_Usage_Hours:5.0,Purpose:"Learning",Impact_on_Grades:"Improved",Satisfaction_Level:"High"},
+  {Age:15,Gender:"Female",Education_Level:"University",City:"Islamabad",AI_Tool_Used:"Copilot",Daily_Usage_Hours:1.9,Purpose:"Research",Impact_on_Grades:"Slight Decline",Satisfaction_Level:"Medium"},
+  {Age:16,Gender:"Female",Education_Level:"College",City:"Islamabad",AI_Tool_Used:"Copilot",Daily_Usage_Hours:3.9,Purpose:"Writing",Impact_on_Grades:"No Change",Satisfaction_Level:"Low"},
+  {Age:16,Gender:"Female",Education_Level:"University",City:"Lahore",AI_Tool_Used:"Grammarly",Daily_Usage_Hours:3.0,Purpose:"Learning",Impact_on_Grades:"Improved",Satisfaction_Level:"Medium"},
+  {Age:21,Gender:"Male",Education_Level:"School",City:"Multan",AI_Tool_Used:"Notion AI",Daily_Usage_Hours:2.4,Purpose:"Coding",Impact_on_Grades:"Improved",Satisfaction_Level:"High"},
+  {Age:21,Gender:"Female",Education_Level:"School",City:"Islamabad",AI_Tool_Used:"Grammarly",Daily_Usage_Hours:3.9,Purpose:"Homework",Impact_on_Grades:"Improved",Satisfaction_Level:"Low"},
+  {Age:23,Gender:"Male",Education_Level:"School",City:"Multan",AI_Tool_Used:"Gemini",Daily_Usage_Hours:5.0,Purpose:"Research",Impact_on_Grades:"Improved",Satisfaction_Level:"High"},
+  {Age:16,Gender:"Female",Education_Level:"School",City:"Multan",AI_Tool_Used:"Grammarly",Daily_Usage_Hours:5.0,Purpose:"Learning",Impact_on_Grades:"Slight Decline",Satisfaction_Level:"Medium"},
+  {Age:25,Gender:"Female",Education_Level:"School",City:"Faisalabad",AI_Tool_Used:"Gemini",Daily_Usage_Hours:1.9,Purpose:"Writing",Impact_on_Grades:"No Change",Satisfaction_Level:"Medium"},
+  {Age:17,Gender:"Female",Education_Level:"College",City:"Faisalabad",AI_Tool_Used:"Gemini",Daily_Usage_Hours:2.9,Purpose:"Writing",Impact_on_Grades:"No Change",Satisfaction_Level:"Low"},
+  {Age:15,Gender:"Female",Education_Level:"College",City:"Lahore",AI_Tool_Used:"Notion AI",Daily_Usage_Hours:3.6,Purpose:"Homework",Impact_on_Grades:"Slight Decline",Satisfaction_Level:"High"},
+  {Age:24,Gender:"Female",Education_Level:"School",City:"Multan",AI_Tool_Used:"Gemini",Daily_Usage_Hours:2.7,Purpose:"Learning",Impact_on_Grades:"Improved",Satisfaction_Level:"High"},
+];
+
+const STORAGE_KEY     = "ai_student_local_v2";
+const FEEDBACK_KEY    = "ai_student_feedback_v1";
+const GENDER_MAP      = {Female:0,Male:1};
+const EDU_MAP         = {School:0,College:1,University:2};
+const CITY_MAP        = {Lahore:0,Multan:1,Karachi:2,Islamabad:3,Faisalabad:4};
+const TOOL_MAP        = {ChatGPT:0,Copilot:1,Grammarly:2,Gemini:3,"Notion AI":4};
+const PURPOSE_MAP     = {Writing:0,Learning:1,Research:2,Coding:3,Homework:4};
+const TOOL_RECOMMEND  = {Coding:"Copilot",Writing:"Grammarly",Research:"ChatGPT",Learning:"ChatGPT",Homework:"Notion AI"};
+
+// State for current prediction (for feedback)
+let _lastInput = null;
+let _lastResult = null;
+
+function encode(r){
+  return [
+    (r.Age-15)/10,
+    GENDER_MAP[r.Gender]??0,
+    (EDU_MAP[r.Education_Level]??0)/2,
+    (CITY_MAP[r.City]??0)/4,
+    (TOOL_MAP[r.AI_Tool_Used]??0)/4,
+    r.Daily_Usage_Hours/6,
+    (PURPOSE_MAP[r.Purpose]??0)/4,
+  ];
+}
+function euclidean(a,b){return Math.sqrt(a.reduce((s,v,i)=>s+(v-b[i])**2,0));}
+
+function knn(input,data,k=7){
+  const v=encode(input);
+  const dists=data.map(r=>({label:r.Impact_on_Grades,d:euclidean(v,encode(r))})).sort((a,b)=>a.d-b.d).slice(0,k);
+  const votes={};
+  dists.forEach(x=>{votes[x.label]=(votes[x.label]||0)+1;});
+  const sorted=Object.entries(votes).sort((a,b)=>b[1]-a[1]);
+  const total=sorted.reduce((s,[,v])=>s+v,0);
+  return {prediction:sorted[0][0], confidence:Math.round(sorted[0][1]/total*100), votes};
+}
+
+// ── CROSS-VALIDATION ACCURACY (leave-one-out on base data) ───────────────────
+function computeAccuracy(){
+  const data = getAllData();
+  if(data.length < 10) return null;
+  let correct = 0;
+  const testSet = data.slice(0,100); // use base 100 for LOO
+  testSet.forEach((row,i)=>{
+    const trainData = [...testSet.slice(0,i),...testSet.slice(i+1),...getLocalData()];
+    const res = knn(row, trainData, 7);
+    if(res.prediction === row.Impact_on_Grades) correct++;
+  });
+  return Math.round((correct/testSet.length)*100);
+}
+
+function getLocalData(){
+  try{const s=localStorage.getItem(STORAGE_KEY);return s?JSON.parse(s):[];}catch{return [];}
+}
+function getFeedbackData(){
+  try{const s=localStorage.getItem(FEEDBACK_KEY);return s?JSON.parse(s):[];}catch{return [];}
+}
+function getAllData(){return [...BASE_DATA,...getLocalData(),...getFeedbackData()];}
+
+function computeStats(data){
+  const impact={},tool={},purpose={};
+  data.forEach(r=>{
+    impact[r.Impact_on_Grades]=(impact[r.Impact_on_Grades]||0)+1;
+    tool[r.AI_Tool_Used]=(tool[r.AI_Tool_Used]||0)+1;
+    purpose[r.Purpose]=(purpose[r.Purpose]||0)+1;
+  });
+  const avg=(data.reduce((s,r)=>s+r.Daily_Usage_Hours,0)/data.length).toFixed(1);
+  return {total:data.length,impact,tool,purpose,avg};
+}
+
+// ── SMART TIPS GENERATOR ─────────────────────────────────────────────────────
+function generateSmartTips(input, prediction){
+  const tips = [];
+  const hours = input.Daily_Usage_Hours;
+  const purpose = input.Purpose;
+  const tool = input.AI_Tool_Used;
+
+  if(hours > 4.5){
+    tips.push(`Daily usage of ${hours}h is too high — try reducing it to 2-3 hours to avoid over-dependency.`);
+  }
+  if(hours < 1){
+    tips.push(`Only ${hours}h of usage won't give full benefit — use AI consistently for at least 1.5-2 hours daily.`);
+  }
+  if(purpose === "Homework"){
+    tips.push("Using AI for homework doesn't improve grades — use AI to understand concepts, not to copy answers.");
+  }
+  const betterTool = TOOL_RECOMMEND[purpose];
+  if(betterTool && betterTool !== tool){
+    tips.push(`For ${purpose}, ${betterTool} works better than ${tool} — try switching and see the difference.`);
+  }
+  if(prediction === "Slight Decline"){
+    tips.push("The prediction shows a decline — use AI as a learning tool, not a shortcut.");
+  }
+  if(purpose !== "Learning" && purpose !== "Research"){
+    tips.push("Focus on Learning and Research purposes — these have the most positive impact on grades.");
+  }
+  return tips;
+}
+
+// ── TAB SWITCHING ─────────────────────────────────────────────────────────────
+function switchTab(id){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  document.getElementById('btn-'+id).classList.add('active');
+  if(id==='stats') renderStats();
+  if(id==='add') renderTable();
+}
+
+// ── PREDICT ───────────────────────────────────────────────────────────────────
+function clearResult(){
+  document.getElementById('result-placeholder').classList.remove('hidden');
+  document.getElementById('result-content').classList.add('hidden');
+  document.getElementById('explanation-card').classList.add('hidden');
+}
+
+async function runPredict(){
+  const data=getAllData();
+  if(!data.length){alert("No data loaded.");return;}
+  const input={
+    Age:+document.getElementById('inp-age').value,
+    Gender:document.getElementById('inp-gender').value,
+    Education_Level:document.getElementById('inp-edu').value,
+    City:document.getElementById('inp-city').value,
+    AI_Tool_Used:document.getElementById('inp-tool').value,
+    Daily_Usage_Hours:+document.getElementById('inp-hours').value,
+    Purpose:document.getElementById('inp-purpose').value,
+  };
+  _lastInput = input;
+  const result=knn(input,data);
+  _lastResult = result;
+  showResult(result);
+  showSmartTips(input, result);
+  showExplanation(input,result);
+  showFeedbackBox();
+}
+
+function impactColor(label){
+  return label==="Improved"?"#22c55e":label==="No Change"?"#f59e0b":"#ef4444";
+}
+
+function showResult(result){
+  const circ=2*Math.PI*80;
+  const offset=circ-(result.confidence/100)*circ;
+  const color=impactColor(result.prediction);
+  document.getElementById('gauge-arc').style.stroke=color;
+  document.getElementById('gauge-arc').style.strokeDashoffset=offset;
+  document.getElementById('gauge-pct').textContent=result.confidence+'%';
+  document.getElementById('gauge-pct').style.color=color;
+  document.getElementById('gauge-prediction').textContent=result.prediction;
+  document.getElementById('gauge-prediction').style.color=color;
+  const vr=document.getElementById('votes-row');
+  vr.innerHTML='';
+  Object.entries(result.votes).sort((a,b)=>b[1]-a[1]).forEach(([label,count])=>{
+    const span=document.createElement('span');
+    span.className='vote-badge';
+    span.style.color=impactColor(label);
+    span.textContent=label+': '+count;
+    vr.appendChild(span);
+  });
+  document.getElementById('result-placeholder').classList.add('hidden');
+  document.getElementById('result-content').classList.remove('hidden');
+}
+
+function showSmartTips(input, result){
+  const tips = generateSmartTips(input, result.prediction);
+  const box = document.getElementById('tips-box');
+  const content = document.getElementById('tips-content');
+  if(tips.length === 0){ box.classList.add('hidden'); return; }
+  content.innerHTML = tips.map(t=>`<div class="tip-item">→ ${t}</div>`).join('');
+  box.classList.remove('hidden');
+}
+
+function showFeedbackBox(){
+  const box = document.getElementById('feedback-box');
+  const saved = document.getElementById('feedback-saved');
+  box.classList.remove('hidden');
+  saved.style.display='none';
+  // Reset button styles
+  box.querySelectorAll('.feedback-btn').forEach(b=>b.classList.remove('selected'));
+}
+
+function saveFeedback(actualLabel){
+  if(!_lastInput) return;
+  const feedbackRecord = {
+    ..._lastInput,
+    Impact_on_Grades: actualLabel,
+    Satisfaction_Level: "Medium",
+    _feedback: true,
+    _predicted: _lastResult ? _lastResult.prediction : null,
+    _timestamp: new Date().toISOString()
+  };
+  const existing = getFeedbackData();
+  existing.push(feedbackRecord);
+  localStorage.setItem(FEEDBACK_KEY, JSON.stringify(existing));
+
+  // Visual feedback
+  const box = document.getElementById('feedback-box');
+  box.querySelectorAll('.feedback-btn').forEach(b=>b.classList.remove('selected'));
+  const cls = actualLabel==='Improved'?'.fb-improved':actualLabel==='No Change'?'.fb-nochange':'.fb-decline';
+  box.querySelector(cls).classList.add('selected');
+  document.getElementById('feedback-saved').style.display='block';
+
+  // Show self-trained badge
+  document.getElementById('learned-badge').classList.remove('hidden');
+  updateAccuracyPill();
+}
+
+async function showExplanation(input,result){
+  const card=document.getElementById('explanation-card');
+  const loadEl=document.getElementById('explanation-loading');
+  const textEl=document.getElementById('explanation-text');
+  card.classList.remove('hidden');
+  loadEl.classList.remove('hidden');
+  textEl.textContent='';
+
+  try{
+    const prompt=`You are an AI academic advisor for Pakistani students. Student profile:
+- Age: ${input.Age}, Gender: ${input.Gender}, Education: ${input.Education_Level}
+- City: ${input.City}, AI Tool: ${input.AI_Tool_Used}
+- Daily AI Usage: ${input.Daily_Usage_Hours} hours, Purpose: ${input.Purpose}
+
+A k-NN classifier (100 Pakistani students, k=7) predicts: "${result.prediction}" with ${result.confidence}% confidence.
+Neighbor votes: ${JSON.stringify(result.votes)}.
+
+In 2-3 sentences explain WHY this student's grades are predicted to show "${result.prediction}", referencing their specific habits. Then give ONE concrete actionable tip. Be warm and direct. No bullet points.`;
+
+    const res=await fetch("https://api.anthropic.com/v1/messages",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1000,messages:[{role:"user",content:prompt}]})
+    });
+    const data=await res.json();
+    const text=data.content?.find(b=>b.type==="text")?.text||"";
+    textEl.textContent=text||"AI explanation unavailable — ML prediction above is still accurate.";
+  }catch(e){
+    textEl.textContent="AI explanation unavailable — ML prediction above is still accurate.";
+  }
+  loadEl.classList.add('hidden');
+}
+
+function updateAccuracyPill(){
+  const acc = computeAccuracy();
+  const pill = document.getElementById('accuracy-pill');
+  if(acc!==null){
+    pill.textContent=`🧠 Model Accuracy: ${acc}%`;
+  }
+}
+
+// ── WHAT-IF ANALYSIS ─────────────────────────────────────────────────────────
+function runWhatIf(){
+  const data = getAllData();
+  const base = {
+    Age:+document.getElementById('wi-age').value,
+    Gender:document.getElementById('wi-gender').value,
+    Education_Level:document.getElementById('wi-edu').value,
+    City:document.getElementById('wi-city').value,
+    AI_Tool_Used:document.getElementById('wi-tool').value,
+    Daily_Usage_Hours:+document.getElementById('wi-hours').value,
+    Purpose:document.getElementById('wi-purpose').value,
+  };
+
+  const current = knn(base, data);
+  const scenarios = [];
+
+  // Scenario 1: Reduce hours to 2
+  if(base.Daily_Usage_Hours > 2.5){
+    const s = {...base, Daily_Usage_Hours:2.0};
+    const r = knn(s, data);
+    scenarios.push({label:`Daily usage ${base.Daily_Usage_Hours}h → reduce to 2h`, result:r, change:"Hours"});
+  }
+  // Scenario 2: Increase hours if too low
+  if(base.Daily_Usage_Hours < 1.5){
+    const s = {...base, Daily_Usage_Hours:2.5};
+    const r = knn(s, data);
+    scenarios.push({label:`Daily usage ${base.Daily_Usage_Hours}h → increase to 2.5h`, result:r, change:"Hours"});
+  }
+  // Scenario 3: Change purpose to Learning
+  if(base.Purpose !== "Learning"){
+    const s = {...base, Purpose:"Learning"};
+    const r = knn(s, data);
+    scenarios.push({label:`Purpose "${base.Purpose}" → switch to "Learning"`, result:r, change:"Purpose"});
+  }
+  // Scenario 4: Change purpose to Research
+  if(base.Purpose !== "Research"){
+    const s = {...base, Purpose:"Research"};
+    const r = knn(s, data);
+    scenarios.push({label:`Purpose "${base.Purpose}" → switch to "Research"`, result:r, change:"Purpose"});
+  }
+  // Scenario 5: Better tool for purpose
+  const betterTool = TOOL_RECOMMEND[base.Purpose];
+  if(betterTool && betterTool !== base.AI_Tool_Used){
+    const s = {...base, AI_Tool_Used:betterTool};
+    const r = knn(s, data);
+    scenarios.push({label:`Tool "${base.AI_Tool_Used}" → switch to "${betterTool}"`, result:r, change:"Tool"});
+  }
+  // Scenario 6: Combo — best changes
+  const combo = {...base, Daily_Usage_Hours:2.0, Purpose:"Learning", AI_Tool_Used:TOOL_RECOMMEND["Learning"]||base.AI_Tool_Used};
+  const comboR = knn(combo, data);
+  scenarios.push({label:`Best combo: 2h usage + Learning + ${TOOL_RECOMMEND["Learning"]}`, result:comboR, change:"Combo"});
+
+  // Render
+  const panel = document.getElementById('whatif-results');
+  const colorMap = {"Hours":"#47c2eb","Purpose":"#f59e0b","Tool":"#a78bfa","Combo":"#22c55e"};
+  let html = `<div style="margin-bottom:16px;padding:12px;background:rgba(255,255,255,0.04);border-radius:10px;border:1px solid rgba(255,255,255,0.08);">
+    <div style="font-size:11px;color:rgb(148,163,184);margin-bottom:6px;font-weight:600;letter-spacing:0.1em;">CURRENT PREDICTION</div>
+    <span style="font-size:20px;font-weight:700;color:${impactColor(current.prediction)}">${current.prediction}</span>
+    <span style="font-size:12px;color:rgb(148,163,184);margin-left:8px;">${current.confidence}% confidence</span>
+  </div>`;
+
+  scenarios.forEach(sc=>{
+    const arrow = sc.result.prediction==="Improved"?"↑":sc.result.prediction==="Slight Decline"?"↓":"→";
+    const isBetter = sc.result.prediction==="Improved" && current.prediction!=="Improved";
+    html+=`<div style="margin-bottom:10px;padding:12px;background:rgba(255,255,255,0.03);border-radius:10px;border:1px solid ${isBetter?'rgba(34,197,94,0.3)':'rgba(255,255,255,0.06)'};">
+      <div style="font-size:12px;color:${colorMap[sc.change]||'#47c2eb'};font-weight:600;margin-bottom:6px;">${sc.label}</div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span style="font-size:16px;font-weight:700;color:${impactColor(sc.result.prediction)}">${arrow} ${sc.result.prediction}</span>
+        <span style="font-size:11px;color:rgb(148,163,184);">${sc.result.confidence}% confidence</span>
+        ${isBetter?'<span style="font-size:11px;color:#22c55e;font-weight:700;">✓ IMPROVED!</span>':''}
+      </div>
+    </div>`;
+  });
+  panel.innerHTML=html;
+
+  // Suggestions card
+  const sugCard = document.getElementById('whatif-suggestions-card');
+  const sugDiv = document.getElementById('whatif-suggestions');
+  const improvements = scenarios.filter(s=>s.result.prediction==="Improved" && current.prediction!=="Improved");
+  if(improvements.length>0){
+    sugDiv.innerHTML=improvements.map(s=>`<div class="whatif-scenario">✓ <strong>${s.label}</strong> — this changes the prediction to <span style="color:#22c55e;font-weight:700;">Improved</span> (${s.result.confidence}% confidence).</div>`).join('');
+    sugCard.classList.remove('hidden');
+  } else if(current.prediction==="Improved"){
+    sugDiv.innerHTML=`<div class="whatif-scenario" style="color:#22c55e;">🎉 Congratulations! Your current profile already predicts Improved. Keep up these habits!</div>`;
+    sugCard.classList.remove('hidden');
+  } else {
+    sugCard.classList.add('hidden');
+  }
+}
+
+// ── ADD RECORD ────────────────────────────────────────────────────────────────
+function addRecord(){
+  const s=document.getElementById('add-success');
+  const e=document.getElementById('add-error');
+  const rt=document.getElementById('add-retrain');
+  s.classList.add('hidden'); e.classList.add('hidden'); rt.classList.add('hidden');
+  try{
+    const rec={
+      Age:+document.getElementById('add-age').value,
+      Gender:document.getElementById('add-gender').value,
+      Education_Level:document.getElementById('add-edu').value,
+      City:document.getElementById('add-city').value,
+      AI_Tool_Used:document.getElementById('add-tool').value,
+      Daily_Usage_Hours:+document.getElementById('add-hours').value,
+      Purpose:document.getElementById('add-purpose').value,
+      Impact_on_Grades:document.getElementById('add-impact').value,
+      Satisfaction_Level:document.getElementById('add-satisfaction').value,
+    };
+    const local=getLocalData();
+    local.push(rec);
+    localStorage.setItem(STORAGE_KEY,JSON.stringify(local));
+    s.textContent="✓ Record added! Dataset now has "+(BASE_DATA.length+local.length+getFeedbackData().length)+" rows.";
+    s.classList.remove('hidden');
+    setTimeout(()=>{rt.classList.remove('hidden');},600);
+    document.getElementById('learned-badge').classList.remove('hidden');
+    renderTable();
+    updateAccuracyPill();
+    setTimeout(()=>{s.classList.add('hidden');rt.classList.add('hidden');},4000);
+  }catch{e.classList.remove('hidden');}
+}
+
+function renderTable(){
+  const data=getAllData();
+  document.getElementById('records-count').textContent=data.length;
+  const tbody=document.getElementById('records-tbody');
+  tbody.innerHTML='';
+  data.slice(-25).reverse().forEach((r,i)=>{
+    const tr=document.createElement('tr');
+    const color=impactColor(r.Impact_on_Grades);
+    const source = r._feedback ? '<span style="color:#a78bfa;font-size:10px;">Feedback</span>'
+                 : i >= 25 - getLocalData().length ? '<span style="color:#f59e0b;font-size:10px;">Added</span>'
+                 : '<span style="color:rgb(148,163,184);font-size:10px;">Base</span>';
+    tr.innerHTML=`<td>${r.Age}</td><td>${r.Gender}</td><td>${r.AI_Tool_Used}</td><td>${r.Daily_Usage_Hours}h</td><td><span class="impact-badge" style="color:${color}">${r.Impact_on_Grades}</span></td><td>${source}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+// ── STATS ─────────────────────────────────────────────────────────────────────
+function renderBar(container,label,count,total,color){
+  const pct=total>0?Math.round(count/total*100):0;
+  const div=document.createElement('div');
+  div.className='stat-bar-row';
+  div.innerHTML=`<div class="stat-bar-info"><span>${label}</span><span>${count} (${pct}%)</span></div>
+    <div class="stat-bar-track"><div class="stat-bar-fill" style="width:${pct}%;background:${color};"></div></div>`;
+  container.appendChild(div);
+}
+
+function renderStats(){
+  const data=getAllData();
+  const local=getLocalData();
+  const feedback=getFeedbackData();
+  const s=computeStats(data);
+  document.getElementById('stat-total').textContent=s.total;
+  document.getElementById('stat-hours').textContent=s.avg+'h';
+  document.getElementById('extra-count').textContent=local.length;
+  document.getElementById('feedback-count').textContent=feedback.length;
+
+  const acc = computeAccuracy();
+  document.getElementById('stat-accuracy').textContent = acc!==null ? acc+'%' : '--%';
+
+  const ib=document.getElementById('impact-bars'); ib.innerHTML='';
+  [["Improved","#22c55e"],["No Change","#f59e0b"],["Slight Decline","#ef4444"]].forEach(([label,color])=>{
+    renderBar(ib,label,s.impact[label]||0,s.total,color);
+  });
+
+  const tb=document.getElementById('tool-bars'); tb.innerHTML='';
+  Object.entries(s.tool).sort((a,b)=>b[1]-a[1]).forEach(([tool,count])=>{
+    renderBar(tb,tool,count,s.total,'#47c2eb');
+  });
+
+  // Feedback accuracy
+  if(feedback.length > 0){
+    const fbCard = document.getElementById('feedback-accuracy-card');
+    fbCard.classList.remove('hidden');
+    const fbContent = document.getElementById('feedback-accuracy-content');
+    const correct = feedback.filter(f=>f._predicted===f.Impact_on_Grades).length;
+    const fbAcc = Math.round((correct/feedback.length)*100);
+    fbContent.innerHTML=`
+      <div style="font-size:13px;color:rgb(226,232,240);margin-bottom:12px;">Out of ${feedback.length} feedback records, the model correctly predicted <strong style="color:#22c55e;">${correct}</strong> — Feedback Accuracy: <strong style="color:#a78bfa;">${fbAcc}%</strong></div>`;
+    renderBar(fbContent,"Correct Predictions",correct,feedback.length,"#22c55e");
+    renderBar(fbContent,"Wrong Predictions",feedback.length-correct,feedback.length,"#ef4444");
+  }
+}
+
+// ── EXPORT ────────────────────────────────────────────────────────────────────
+function exportCSV(){
+  const data=getAllData();
+  const headers=["Age","Gender","Education_Level","City","AI_Tool_Used","Daily_Usage_Hours","Purpose","Impact_on_Grades","Satisfaction_Level"];
+  const csv=[headers.join(","),...data.map(r=>headers.map(h=>r[h]??'').join(","))].join("\n");
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download='student-data.csv'; a.click();
+}
+
+function clearLocalData(){
+  if(confirm("Delete all locally added + feedback records? The base 100 rows remain.")){
+    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(FEEDBACK_KEY);
+    document.getElementById('learned-badge').classList.add('hidden');
+    renderTable(); renderStats();
+    updateAccuracyPill();
+    alert("Local records cleared. Model reset to base dataset.");
+  }
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+renderTable();
+updateAccuracyPill();
+if(getLocalData().length>0||getFeedbackData().length>0){
+  document.getElementById('learned-badge').classList.remove('hidden');
+}
+document.getElementById('header-sub-text').textContent=
+  'k-NN classifier trained on '+getAllData().length+' students · Predicts: Improved / No Change / Slight Decline';
+</script>
+</body>
+</html>
